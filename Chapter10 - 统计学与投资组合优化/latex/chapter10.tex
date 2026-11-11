@@ -69,7 +69,7 @@
     \item 理解为什么\textbf{收益率的正态性}是许多金融模型的出发点。
     \item 会用直方图、QQ 图、偏度/峰度和 $p$ 值检验收益率的正态性。
     \item 会把日度价格转换为\textbf{对数收益率}，并解释现实数据中的肥尾现象。
-    \item 会在仅做多约束下，用 Python 构造\textbf{随机组合、最优组合和有效边界}。
+    \item 会在仅做多约束下，用 Python 构造\textbf{随机组合、最优组合和有效边界，并求最优资本配置线}。
   \end{itemize}
   \begin{block}{本章主线}
     先问：\alert{收益率的分布像正态分布吗？}\quad
@@ -329,11 +329,95 @@ min_variance = optimize.minimize(portfolio_volatility,
 \begin{frame}{有效边界：每一个目标收益对应最低可得风险}
   \begin{itemize}
     \item 固定目标收益 $\mu_p=\mu^*$，在预算约束和长仓边界下\textbf{最小化波动率}；重复求解即可追踪有效边界。
-    \item 蓝线以下的随机点被边界支配；加入 $r_f=1\%$ 的无风险资产后，从 $(0,r_f)$ 作切线得到\alert{资本市场线}和切点组合。
+    \item 蓝线以下的随机点被边界支配；加入 $r_f=1\%$ 的无风险资产后，从 $(0,r_f)$ 作切线得到\alert{最优资本配置线}和切点组合。
   \end{itemize}
   \begin{center}
-    \includegraphics[width=0.72\textwidth]{ch10_efficient_frontier_cml}
+    \includegraphics[width=0.72\textwidth]{ch10_efficient_frontier_cal}
   \end{center}
+\end{frame}
+
+\begin{frame}{从有效边界到直线：加入无风险资产}
+  \begin{block}{先看一个缩放关系}
+    若随机测量值 $X$ 变为 $Y=2+0.5X$，均值变为 $2+0.5E[X]$，
+    标准差变为 $0.5\sigma_X$；加常数不增加波动。
+  \end{block}
+  \begin{itemize}
+    \item 将资金比例 $y\geq0$ 投入风险组合 $T$，其余 $1-y$ 投入无风险资产。
+    \item $r_f$ 为无风险年利率；$\mu_T,\sigma_T$ 为 $T$ 的年化预期收益和波动率。
+  \end{itemize}
+  \[
+    \begin{aligned}
+      \mu_C&=(1-y)r_f+y\mu_T \\
+           &=r_f-yr_f+y\mu_T=r_f+y(\mu_T-r_f),
+      \qquad \sigma_C=y\sigma_T
+    \end{aligned}
+  \]
+  消去 $y$，总组合 $C$ 的风险--收益关系是一条直线：
+  \[
+    \boxed{\mu_C=r_f+\frac{\mu_T-r_f}{\sigma_T}\sigma_C}
+  \]
+  \footnotesize 沿用本章对数收益参数作教学近似；严格的资金加权收益关系使用简单收益率。
+\end{frame}
+
+\begin{frame}{怎样找到切点？让直线的斜率最大}
+  \begin{itemize}
+    \item 从 $(0,r_f)$ 连到任意风险组合，斜率都是其\textbf{夏普比率}。
+    \item 同样的波动率下，斜率越大，预期收益越高。
+    \item 因此上节求出的\alert{最大夏普比率组合就是切点组合}：直接复用优化结果，
+      无须对离散边界重新拟合切线。
+  \end{itemize}
+  \begin{block}{本次样本：$r_f=1\%$}
+    切点收益 $\mu_T\approx17.49\%$，波动率 $\sigma_T\approx19.52\%$，
+    故斜率约为 $0.8447$：
+    \[\mu_C=0.01+0.8447\sigma_C.\]
+    代入时用小数：例如 $\sigma_C=0.10$，得到 $\mu_C\approx9.45\%$。
+  \end{block}
+  \footnotesize 本例为四资产可行集的最优资本配置线（CAL）。只有在标准 CAPM 均衡条件下，
+  切点组合是市场组合时，才称资本市场线（CML）；本例不能直接作此认定。
+\end{frame}
+
+\begin{frame}[fragile]{Python：从最大夏普组合直接求直线}
+\begin{lstlisting}
+tangency_weights = max_sharpe.x
+tangency_return = portfolio_return(tangency_weights)
+tangency_volatility = portfolio_volatility(tangency_weights)
+cal_slope = (tangency_return - RISK_FREE_RATE) / tangency_volatility
+
+cal_x = np.linspace(0, 0.30, 120)
+cal_y = RISK_FREE_RATE + cal_slope * cal_x
+ax.plot(cal_x, cal_y, '--', label='Optimal CAL')
+\end{lstlisting}
+  \begin{itemize}
+    \item 在前页有效边界图的坐标轴 \texttt{ax} 上叠加这条直线；横轴是波动率。
+    \item 截距为 $r_f$；将 $\sigma_T$ 代入，必须得到切点收益 $\mu_T$。
+    \item 修改无风险利率后，需\textbf{重新求最大夏普组合}，再计算新斜率。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{在线上选一点：风险偏好决定资金比例}
+  \begin{center}
+    \begin{tabular}{rrrr}
+      \toprule
+      风险组合占比 $y$ & 无风险占比 & 年化预期收益 & 年化波动率 \\
+      \midrule
+      0\%   & 100\% & 1.00\%  & 0.00\% \\
+      50\%  & 50\%  & 9.24\%  & 9.76\% \\
+      100\% & 0\%   & 17.49\% & 19.52\% \\
+      150\% & $-50\%$ & 25.73\% & 29.28\% \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item 切点权重决定风险资产\textbf{内部}的比例；$y$ 决定投入风险资产的\textbf{总资金比例}。
+    \item 若目标波动率为 10\%，则 $y=10\%/19.52\%\approx51.23\%$；
+      各风险资产的总权重为 $y\bm{w}_T$，余下约 48.77\% 放在无风险资产。
+    \item 不允许借款时，只能取 $0\leq y\leq1$。切点右侧要求能按同一 $r_f$ 借款；
+      $y=1.5$ 表示借入自有资金的 50\%，不是风险资产内部卖空。
+  \end{itemize}
+  \begin{exampleblock}{随堂练习（答案见 Notebook 折叠区）}
+    将 25\% 的资金投入切点组合，预期收益和波动率是多少？
+    不能借款时，能否沿该线达到 25\% 的目标波动率？
+  \end{exampleblock}
 \end{frame}
 
 \begin{frame}{如何把优化结果用于判断，而不是机械下单}
@@ -357,14 +441,14 @@ min_variance = optimize.minimize(portfolio_volatility,
     \item \textbf{正态性检验}：直方图、QQ 图、偏度、峰度和 $p$ 值从不同角度检查分布；真实金融收益常有肥尾。
     \item \textbf{组合度量}：$\mu_p=\bm{w}^\mathsf{T}\bm{\mu}$，$\sigma_p=\sqrt{\bm{w}^\mathsf{T}\bm{\Sigma}\bm{w}}$；协方差决定分散化效果。
     \item \textbf{优化目标}：最大夏普比率追求风险调整后收益；最小方差追求最低组合波动；两者都要写清约束。
-    \item \textbf{有效边界与资本市场线}：前者给出高风险资产的最优集合，后者将无风险资产纳入风险--收益选择。
+    \item \textbf{有效边界与最优资本配置线}：前者给出高风险资产的最优集合，后者将无风险资产纳入风险--收益选择。
   \end{itemize}
 \end{frame}
 
 \begin{frame}{课后任务与下章预告}
   \begin{block}{课后任务}
     \begin{enumerate}
-      \item 在 notebook 中把无风险利率依次设为 0\%、2\%、3\%，比较资本市场线与最大夏普比率组合。
+      \item 在 notebook 中把无风险利率依次设为 0\%、2\%、3\%，比较最优资本配置线与最大夏普比率组合。
       \item 只选 SPY 与 GLD，画出两资产的所有长仓组合；解释它为何呈弯曲形状。
       \item 用 2010--2015 年估计参数、2016--2018 年评估表现；比较等权重与样本内最优组合。
     \end{enumerate}
