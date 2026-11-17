@@ -4,7 +4,7 @@
 - [课件源码](latex/chapter9.tex)
 - [教学 Notebook](notebooks/09_Monte_Carlo.ipynb)
 
-在 VS Code 打开 Notebook，选择课程根目录 `.venv` 解释器，按顺序运行。
+在 VS Code 打开 Notebook，选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，按顺序运行。
 
 本章在代码中生成示例数据，无需额外输入文件。
 

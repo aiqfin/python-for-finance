@@ -41,7 +41,7 @@
 
 Notebook共38个单元格，其中19个代码单元格已在课程`.venv`中从头执行通过。使用PyArrow读取共享Parquet；生成6张图和14张汇总表，其中1张图、3张表属于末尾选学部分。PDF已编译并检查全部32页。
 
-在VS Code选择课程`.venv`，从头执行Notebook；支持从课程根目录、本章目录和Notebook目录启动。
+在VS Code选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，从头执行Notebook；支持从课程根目录、本章目录和Notebook目录启动。
 
 Windows从课程根目录执行：
 

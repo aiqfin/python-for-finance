@@ -6,7 +6,7 @@
 
 本章按“观察小表 → 制作同源文件 → 按格式学习操作 → 往返验证 → 读取计时 → 真实行情应用”组织，只介绍 CSV、Excel 和 Parquet。
 
-在 VS Code 中选择课程根目录 `.venv` 解释器，按顺序运行 Notebook。路径支持从课程根目录、本章目录或本章 `notebooks/` 运行。依赖 numpy、pandas、openpyxl、pyarrow 与 Jupyter；绘图脚本另用 Pillow，不在课堂代码中自动安装。
+在 VS Code 中选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，按顺序运行 Notebook。路径支持从课程根目录、本章目录或本章 `notebooks/` 运行。依赖 numpy、pandas、openpyxl、pyarrow 与 Jupyter；绘图脚本另用 Pillow，不在课堂代码中自动安装。
 
 ### 数据直接放在 data 中
 

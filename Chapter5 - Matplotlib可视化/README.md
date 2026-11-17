@@ -27,7 +27,7 @@
 
 ## 运行与重新生成
 
-在 VS Code 中选择课程根目录 `.venv` 解释器，从头运行 Notebook。路径设置支持从本章 `notebooks/`、本章目录或课程根目录运行。
+在 VS Code 中选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，从头运行 Notebook。路径设置支持从本章 `notebooks/`、本章目录或课程根目录运行。
 
 依赖为现有环境中的 NumPy、pandas、Matplotlib；无需安装新的数据下载包。Notebook 会根据本机字体选择中文字体，Windows 优先使用微软雅黑，macOS 优先使用苹方。
 

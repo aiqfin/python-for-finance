@@ -45,7 +45,7 @@
 
 ## 运行与编译
 
-在VS Code选择课程 `.venv`，从头执行Notebook。路径支持课程根目录、本章目录、Notebook目录。使用已安装的NumPy、pandas、PyArrow、Matplotlib、Jupyter组件，本次未安装依赖。
+在VS Code选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，从头执行Notebook。路径支持课程根目录、本章目录、Notebook目录。使用已安装的NumPy、pandas、PyArrow、Matplotlib、Jupyter组件，本次未安装依赖。
 
 从课程根目录执行（Windows）：
 

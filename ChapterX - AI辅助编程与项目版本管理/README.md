@@ -48,7 +48,7 @@ git branch --show-current
 uv sync --locked
 ```
 
-用 VS Code 打开新建的 `python-for-finance` 文件夹，阅读章节 README，打开 Notebook 并选择仓库根目录的 `.venv` 内核。也可用 VS Code 的 `Git: Clone` 命令完成克隆。只接收公开课程无需先 Fork；ZIP 解压目录不能直接用 `git pull`。
+用 VS Code 打开新建的 `python-for-finance` 文件夹，阅读章节 README，打开 Notebook 并选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核。也可用 VS Code 的 `Git: Clone` 命令完成克隆。只接收公开课程无需先 Fork；ZIP 解压目录不能直接用 `git pull`。
 
 每次上课前，先保存编辑器内容并运行 `git status`。确认工作区干净、当前为 `master` 且没有个人提交后：
 

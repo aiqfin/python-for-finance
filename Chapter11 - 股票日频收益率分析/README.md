@@ -32,7 +32,7 @@ latex/
 
 ## 打开与运行
 
-把原始 ZIP 放入本章 `data/`，在 VS Code 打开 Notebook，选择课程根目录 `.venv` 解释器，从头运行即可。支持以 Notebook 目录、本章目录或课程根目录为工作目录。
+把原始 ZIP 放入本章 `data/`，在 VS Code 打开 Notebook，选择课程 `.venv` 或已配好本章依赖的机房 Anaconda `base` 内核，从头运行即可。支持以 Notebook 目录、本章目录或课程根目录为工作目录。
 
 Notebook 第2节完整展示：
 
