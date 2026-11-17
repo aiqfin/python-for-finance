@@ -83,12 +83,11 @@
 
 \begin{frame}{本章学习目标}
 	\begin{itemize}
-		\item 首次使用\textbf{真实市场数据}：2010--2018年美股、指数、外汇、黄金
-		\item 掌握收益率的两种算法：简单收益率与对数收益率，及其适用场景
-		\item 会用滚动窗口计算移动平均与滚动波动率，观察\alert{波动率聚集}
-		\item 理解收益率分布的\alert{厚尾}现象及其风险管理含义
-		\item 会用 OLS 回归估计股票的 beta，理解相关与回归的区别
-	\end{itemize}
+        \item 从日收盘价计算收益，统一交易日期、频率与单位。
+        \item 先看 SPY 的收益分布，再沿时间轴观察波动集中的时期。
+        \item 用同期标普 500 收益解释苹果收益，估计全样本与滚动 $\beta$。
+        \item 用苹果自身的历史收益做一步预测，分别检验残差和残差平方的时间依赖。
+    \end{itemize}
 	\begin{block}{本章数据}
 		教材配套数据集 \texttt{eod\_data.csv}（来源：Refinitiv Eikon），12 个资产的日频收盘价。
 	\end{block}
@@ -173,7 +172,7 @@ Date
 Freq: B, Name: SPY, dtype: float64
 \end{lstlisting}
 	\begin{itemize}
-		\item 对数收益率 $r_t = \ln(P_t / P_{t-1})$；日常涨跌小时，两者数值几乎相同。
+		\item 简单收益率 $R_t=P_t/P_{t-1}-1$，对数收益率 $r_t = \ln(P_t / P_{t-1})$；日常涨跌小时，两者数值几乎相同。
 		\item 对数收益率的优点：\alert{可以直接加总}——日收益相加即区间收益。
 	\end{itemize}
 	\begin{alertblock}{为什么要取对数？}
@@ -203,10 +202,10 @@ rets.describe().round(4)          # 每列的统计摘要
 	\begin{lstlisting}
 rets.mean() * 252                # 年化平均收益
 rets.std() * np.sqrt(252)        # 年化波动率
-(rets["AAPL.O"] * 252).round(3)  # 苹果：约0.21（21%）
+(rets["AAPL.O"].mean() * 252).round(3)  # 苹果：约0.21（21%）
 \end{lstlisting}
 	\begin{itemize}
-		\item 为什么波动率乘 $\sqrt{252}$ 而不是 252？方差按时间线性累加，
+		\item 为什么波动率乘 $\sqrt{252}$ 而不是 252？当日收益不相关且方差稳定时，方差随交易日数线性累加，
 			标准差（波动率）按平方根累加。
 		\item 比较不同资产的风险收益，必须放在同一时间尺度上——年化是行业标准。
 	\end{itemize}
@@ -226,11 +225,42 @@ rets.resample("ME").sum()    # 对数收益按月加总=月收益
 
 
 %==============================================================
-\section{滚动统计与波动率聚集}
+\section{市场收益的分布与厚尾}
 %==============================================================
 
-\begin{frame}[fragile]{rolling：移动窗口}
-	\begin{lstlisting}
+\begin{frame}{SPY 日收益率分布}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.8\textwidth]{fts_hist}
+		\caption{直方图与正态分布（红线）对比：两端的柱子明显高于红线}
+	\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{大幅涨跌实际出现了多少次？}
+将实际次数与图中的正态参考分布比较。两者使用同一组 SPY 日收益的均值和标准差。
+\begin{lstlisting}
+from scipy.stats import norm
+r = rets["SPY"].dropna()
+observed = (r.abs() > 0.03).sum()
+tail = (norm.cdf(-0.03, r.mean(), r.std())
+        + norm.sf(0.03, r.mean(), r.std()))
+print(observed, round(len(r) * tail, 2))
+\end{lstlisting}
+在 2137 个交易日中，实际有 27 天的绝对日对数收益超过 3\%；正态参考分布给出的预期次数约为 2.82。
+\end{frame}
+
+
+%==============================================================
+\section{市场波动如何随时间变化？}
+%==============================================================
+
+\begin{frame}[fragile]{大幅涨跌集中在哪些时期？}
+取截至交易日 $t$ 的最近 21 个日收益，记窗口均值为 $\bar r_t$。
+\[
+\widehat\sigma_{t,\mathrm{ann}}=\sqrt{252}\,\sqrt{\frac{1}{20}\sum_{j=0}^{20}(r_{t-j}-\bar r_t)^2}
+\]
+窗口内收益越分散，波动率越高。样本标准差的分母为 20；乘以 $\sqrt{252}$ 按交易日惯例换算到年尺度。
+\begin{lstlisting}
 spy = rets["SPY"].dropna()
 ma21  = spy.rolling(21).mean()   # 21日移动平均
 vol21 = spy.rolling(21).std() * np.sqrt(252)  # 滚动年化波动率
@@ -269,120 +299,288 @@ vol21.head(25)    # 前20个是NaN：窗口不足
 
 
 %==============================================================
-\section{收益率分布与厚尾}
-%==============================================================
-
-\begin{frame}{SPY 日收益率分布}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.8\textwidth]{fts_hist}
-		\caption{直方图与正态分布（红线）对比：两端的柱子明显高于红线}
-	\end{figure}
-\end{frame}
-
-\begin{frame}[fragile]{厚尾的定量证据}
-	\begin{lstlisting}
-r = rets["SPY"].dropna()
-(r.abs() > 0.03).sum()    # |日收益|>3%的天数
-\end{lstlisting}
-	\begin{lstlisting}
-27
-\end{lstlisting}
-	\begin{itemize}
-		\item 8年半约 2137 个交易日，按正态分布（日标准差约1\%）计算，
-			$|r|>3\%$ 几乎不可能发生（理论上不到 1 天），实际却有 \alert{27 天}。
-		\item 单日涨跌超 3\% 在正态下是"万年一遇"，现实中平均每三个月就出现一次。
-	\end{itemize}
-	\begin{alertblock}{风险管理核心教训}
-		\textbf{厚尾}：极端行情远比正态分布预想的频繁。
-		模型假设正态，会系统性低估尾部风险。
-	\end{alertblock}
-\end{frame}
-
-
-%==============================================================
-\section{回归分析：beta是怎么算出来的}
-%==============================================================
-
-\begin{frame}[fragile]{CAPM 与 beta}
-	\begin{itemize}
-		\item 资本资产定价模型（CAPM）：个股收益与市场收益线性相关
-	\end{itemize}
-	\begin{equation*}
-		r_i = \alpha_i + \beta_i \, r_m + \varepsilon_i
-	\end{equation*}
-	\begin{itemize}
-		\item $\beta$：股票对市场波动的敏感度。$\beta=1$ 与市场同步；
-			$\beta>1$ 放大波动；$\beta<1$ 相对稳健。
-		\item 估计方法：把历史日收益做\textbf{最小二乘回归}（OLS）。
-	\end{itemize}
-	\begin{lstlisting}
-x = rets[".SPX"].dropna()      # 市场收益
-y = rets["AAPL.O"].dropna()    # 苹果收益
-beta, alpha = np.polyfit(x, y, 1)   # 一元线性拟合
-round(beta, 2)
-\end{lstlisting}
-\end{frame}
-
-\begin{frame}{回归结果可视化}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.62\textwidth]{fts_regression}
-		\caption{AAPL 对 .SPX 日收益回归：beta $\approx$ 0.96，接近市场平均水平}
-	\end{figure}
-\end{frame}
-
-\begin{frame}[fragile]{相关系数 vs 回归系数}
-	\begin{lstlisting}
-x.corr(y)    # 相关系数：约0.57
-\end{lstlisting}
-	\begin{itemize}
-		\item \textbf{相关系数}衡量"联动紧密程度"，范围 $[-1, 1]$；
-		\item \textbf{beta} 衡量"市场涨1\%，个股平均涨多少"，可以大于1或为负。
-		\item 两者关系：$\beta = \rho \cdot \sigma_i / \sigma_m$。
-	\end{itemize}
-	\begin{exampleblock}{换个视角：VIX 恐慌指数}
-		\texttt{df[".VIX"].corr(日收益)} 为负（约 $-0.18$）：市场恐慌升高时，股价倾向下跌。
-		VIX 常被称为"恐慌指数"。
-	\end{exampleblock}
-\end{frame}
-
 \begin{frame}{VIX 与市场收益的负相关}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.6\textwidth]{fts_vix}
-		\caption{VIX 越高（横轴右侧），SPY 日收益越倾向为负}
+		\caption{VIX 反映市场对未来约 30 天波动的预期。其当日水平与 SPY 当日收益的样本相关系数约为 $-0.18$}
 	\end{figure}
 \end{frame}
 
+\section{苹果与标普 500 的同期联动}
 
-%==============================================================
+\begin{frame}[fragile]{把两列日收益放在同一行}
+沿用本章的日对数收益。每行是一个共同交易日，stock 表示苹果，market 表示标普 500。两列的单位都是小数，0.01 表示 1\%。
+\medskip
+\begin{lstlisting}
+sample = rets[["AAPL.O", ".SPX"]].dropna().copy()
+sample.columns = ["stock", "market"]
+print(sample.head(3))
+print(len(sample))
+\end{lstlisting}
+\par 共有 2137 对观测。用同期市场收益解释个股收益，得到单指数市场模型。这里使用原始日对数收益。
+\end{frame}
+
+\begin{frame}[fragile]{市场收益每高一个百分点，苹果平均相差多少？}
+用 $x_t$ 表示标普 500 的日收益，$y_t$ 表示同一天苹果的日收益。市场模型写作
+\[
+y_t=\alpha+\beta x_t+\varepsilon_t,\qquad (\hat\alpha,\hat\beta)=\arg\min_{a,b}\sum_t(y_t-a-bx_t)^2.
+\]
+截距是市场收益为零时的拟合收益。OLS 选择截距和斜率，使各交易日的残差平方和最小。
+\begin{lstlisting}
+import statsmodels.formula.api as smf
+
+model = smf.ols("stock ~ market", data=sample).fit()
+alpha, beta = model.params[["Intercept", "market"]]
+x, y = sample["market"], sample["stock"]
+print(model.params)
+print(np.polyfit(x, y, 1))
+\end{lstlisting}
+\par 两种拟合都得到 $\beta$ = 0.9574。市场日对数收益每高 1 个百分点，苹果的拟合日对数收益约高 0.96 个百分点。
+\end{frame}
+
+\begin{frame}{为什么 $\beta$ 接近 1，散点仍然很分散？}
+以总离差平方和为基准，$R^2=1-\sum_t\hat\varepsilon_t^2/\sum_t(y_t-\bar y)^2$。散点到红线的竖直距离对应分子中的残差。
+\medskip
+\begin{center}
+\includegraphics[width=.91\linewidth,height=.48\textheight,keepaspectratio]{fts_regression}
+\end{center}
+\par 苹果与市场的相关系数为 0.563。带截距的一元回归中，$R^2$ 等于相关系数的平方，即 0.317。市场收益解释了样本中苹果日收益变动的约 32\%。
+\end{frame}
+
+\begin{frame}[fragile]{一天的收益可以怎样拆开？}
+对每个交易日，把当天的市场收益代入已经拟合的直线：
+\[
+\hat y_t=\hat\alpha+\hat\beta x_t,\qquad \hat\varepsilon_t=y_t-\hat y_t.
+\]
+代码中的 fittedvalues 是苹果的拟合收益，resid 是实际收益高出拟合值的部分。下表乘以 100 后按百分数读。
+\begin{lstlisting}
+parts = pd.DataFrame({"actual": y, "fitted": model.fittedvalues,
+                      "residual": model.resid})
+print((100 * parts.head(1)).round(3))
+print(parts.residual.abs().idxmax())
+\end{lstlisting}
+\par 2010-01-05，苹果实际收益 0.173\%，拟合收益 0.343\%，残差约 $-$0.170 个百分点。绝对残差最大的交易日是 2013-01-24。
+\end{frame}
+
+\begin{frame}{哪些交易日离拟合线最远？}
+把散点图上每个点到直线的竖直距离，按交易日排开。
+\medskip
+\begin{center}
+\includegraphics[width=.91\linewidth,height=.48\textheight,keepaspectratio]{fts_residual}
+\end{center}
+\par 2013-01-24 的绝对残差约 13.23 个百分点。模型指出了值得回看的一天。查明当天的原因还需要个股公告或新闻。
+\end{frame}
+
+\begin{frame}[fragile]{$\beta$ 与 1 的差距有多大？}
+先读回归表的 market 行。coef 给出估计值，std err 衡量估计误差，默认 p 值检验斜率等于 0。要判断市场敏感度是否偏离 1，需要改变检验的原假设。
+\medskip
+\begin{lstlisting}
+print(model.summary().tables[1])
+print(model.t_test("market = 1"))
+\end{lstlisting}
+\par 常规标准误为 0.0304，$\beta$ 的 95\% 置信区间为 [0.898, 1.017]。区间包含 1。在 5\% 水平的双侧检验下，样本不足以判定 $\beta$ 偏离 1。
+\end{frame}
+
+\begin{frame}[fragile]{波动大小变化时，$\beta$ 的区间会怎样？}
+同一组日收益可能在不同市场条件下呈现不同的误差方差。用 HC3 异方差稳健标准误重新度量系数估计的不确定性。
+\medskip
+\begin{lstlisting}
+hc3 = smf.ols("stock ~ market", data=sample).fit(cov_type="HC3")
+for fit in [model, hc3]:
+    print(fit.params["market"], fit.bse["market"])
+    print(fit.conf_int().loc["market"].round(3))
+\end{lstlisting}
+\par 两次的 $\beta$ 都是 0.9574。标准误从 0.0304 变为 0.0321，区间略宽，两种区间均包含 1。HC3 在这里处理异方差。
+\end{frame}
+
+\begin{frame}[fragile]{用最近 120 个交易日重新估计 $\beta$}
+将窗口右端记为 t。取第 t$-$119 至第 t 行，共 120 对日收益，每次拟合一条含截距的回归线，把斜率记在第 t 天。
+\medskip
+\begin{lstlisting}
+from statsmodels.regression.rolling import RollingOLS
+
+rolling = RollingOLS.from_formula("stock ~ market", data=sample,
+                                  window=120).fit()
+beta120 = rolling.params["market"]
+print(beta120.dropna().head(2))
+\end{lstlisting}
+\par 前 119 行没有结果。第一个窗口从 2010-01-05 到 2010-06-25，$\beta$ 为 1.133。下个交易日移出最早一天，再加入 2010-06-28。
+\end{frame}
+
+\begin{frame}[fragile]{图上的第一个 $\beta$ 能否手工复现？}
+将首个 120 日窗口记为 $W$。含截距的一元回归斜率可以直接由窗口内的日收益计算：
+\[
+\hat\beta_W=\frac{\operatorname{Cov}_W(x,y)}{\operatorname{Var}_W(x)}.
+\]
+分子衡量苹果和市场共同变动的程度，分母衡量同期市场自身的波动。两个量都只用这个窗口。
+\begin{lstlisting}
+first = sample.iloc[:120]
+slope = first["stock"].cov(first["market"]) / first["market"].var()
+print(first.index[[0, -1]])
+print(slope, beta120.iloc[119])
+\end{lstlisting}
+\par 两个结果相同。6 月 25 日的点使用了当天收盘收益，收盘后才能算出。如果用于下一交易日决策，要按这个时间顺序使用。
+\end{frame}
+
+\begin{frame}{滚动 $\beta$ 在样本期内怎样变化？}
+曲线的每个点对应过去 120 个交易日。虚线是全样本估计，供回顾时比较。
+\medskip
+\begin{center}
+\includegraphics[width=.91\linewidth,height=.48\textheight,keepaspectratio]{fts_beta120}
+\end{center}
+\par 样本末日 2018-06-29 的滚动 $\beta$ 约为 1.032，全样本 $\beta$ 为 0.957。相邻两点共用 119 天，曲线的起伏也受窗口内抽样波动影响。
+\end{frame}
+
+\section{苹果收益的时间依赖与风险}
+
+\begin{frame}[fragile]{滞后一天，究竟在比较什么？}
+上一节把同一天的苹果与市场收益配对。现在只取苹果，把今天的收益与上一个交易日的收益配对。对绝对收益，先取绝对值再配对。正负号描述涨跌，绝对值衡量幅度。
+\medskip
+\begin{lstlisting}
+pairs = pd.DataFrame({"today": y, "previous": y.shift(1)}).dropna()
+print((100 * pairs.head(3)).round(3))
+print(pairs.corr().iloc[0, 1])
+print(pairs.abs().corr().iloc[0, 1])
+\end{lstlisting}
+\par 若昨天跌 2\%、今天涨 3\%，有符号收益配对为 ($-$2\%, +3\%)，绝对收益配对为 (2\%, 3\%)。滞后 k 期，就是把间隔 k 个交易日的值配对。
+\end{frame}
+
+\begin{frame}[fragile]{把 1 至 20 个滞后期画在一起}
+令 $z_t$ 表示日收益或绝对日收益，$\bar z$ 是全样本均值。acf 对每个滞后期 $k$ 计算
+\[
+\hat\rho_k=\frac{\sum_{t=k+1}^n(z_t-\bar z)(z_{t-k}-\bar z)}{\sum_{t=1}^n(z_t-\bar z)^2}.
+\]
+分子把相隔 $k$ 个交易日的偏差相乘。两者常在均值同一侧时，自相关趋于为正。
+\begin{lstlisting}
+from statsmodels.graphics.tsaplots import plot_acf
+from statsmodels.tsa.stattools import acf
+
+print(acf(y, nlags=5).round(3))
+print(acf(y.abs(), nlags=5).round(3))
+\end{lstlisting}
+\par 输出的第一个数对应滞后 0。滞后 1 时，苹果收益的自相关约为 0.029，绝对收益约为 0.132。ACF 使用全样本均值归一化，与逐对计算的相关系数可略有差异。
+\end{frame}
+
+\begin{frame}{苹果收益的涨跌与幅度有多持久？}
+两图使用相同的纵轴。横轴是相隔的交易日数，竖线为样本自相关，阴影为各滞后期近似 95\% 参考带。
+\medskip
+\begin{center}
+\includegraphics[width=.91\linewidth,height=.48\textheight,keepaspectratio]{fts_acf}
+\end{center}
+\par 收益的一阶线很短，绝对收益的前五阶均为正。样本中，大幅波动在时间上有聚集。这项证据描述幅度的持续性，对次日涨跌方向的判断仍然有限。
+\end{frame}
+
+\begin{frame}{AR(1) 怎样利用昨天的收益？}
+昨天苹果收益高于长期均值，今天的预期收益会随之升高多少？令 $r_t$ 为日收益，$\mu$ 为长期均值，$e_t$ 为当天的新冲击。
+\[
+r_t=\mu+\phi(r_{t-1}-\mu)+e_t.
+\]
+如果昨天的收益高出均值 1 个百分点，今天的预期收益就偏离均值 $\phi$ 个百分点。正系数意味着同向延续，负系数意味着反向调整。当 $|\phi|<1$ 时，一次冲击的影响逐期衰减。
+\end{frame}
+
+\begin{frame}{MA(1) 怎样利用昨天的意外？}
+先看昨天苹果的实际收益比一步预测高了多少。用 $e_{t-1}$ 表示昨天的冲击，MA(1) 写作
+\[
+r_t=\mu+\theta e_{t-1}+e_t.
+\]
+若昨天有 1 个百分点的正向意外，今天的预期收益偏离均值 $\theta$ 个百分点。实际拟合时用一步预测残差估计冲击。一次冲击只直接影响当日与次日；前文的 21 日移动平均线则是观测收益的平均值。
+\end{frame}
+
+\begin{frame}[fragile]{两种机制会留下怎样的自相关？}
+假设冲击均值为零、方差恒定且彼此不相关。取 $\phi=0.5$ 或 $\theta=0.5$，先比较模型的理论自相关，再对照苹果的样本自相关。
+\par\medskip
+\begin{lstlisting}
+lags = np.arange(1, 5)
+print(0.5 ** lags)
+print([0.5 / (1 + 0.5**2), 0, 0, 0])
+print(acf(y, nlags=4)[1:].round(3))
+\end{lstlisting}
+AR(1) 的前四阶依次为 0.500、0.250、0.125、0.063；MA(1) 依次为 0.400、0、0、0。有限样本的自相关会有抽样误差，苹果的图形只给出建模线索。
+\end{frame}
+
+\begin{frame}[fragile]{在同一段苹果日收益上拟合 AR 和 MA}
+将收益乘以 100，以百分数表示，一行仍是一个交易日。ARIMA 的三个阶数依次表示自回归阶数、差分次数、移动平均阶数。这里直接建模日收益，差分次数取 0。
+\par\medskip
+\begin{lstlisting}
+from statsmodels.tsa.arima.model import ARIMA
+
+daily = (100 * y).to_numpy()
+ar = ARIMA(daily, order=(1, 0, 0)).fit()
+ma = ARIMA(daily, order=(0, 0, 1)).fit()
+for fit in [ar, ma]:
+    print(dict(zip(fit.param_names, fit.params.round(4))))
+\end{lstlisting}
+估得 AR 系数 0.0286，MA 系数也约 0.0286。昨天苹果收益高出均值 1 个百分点时，AR 给今天的预期收益增加约 0.029 个百分点；MA 中相同的增量对应昨天 1 个百分点的正向意外。这里的 const 是日收益的长期均值，约为 0.0843\%。
+\end{frame}
+
+\begin{frame}[fragile]{样本最后一天收盘后，怎样给出一步预测？}
+收盘时已知今天的收益 $r_t$，也可估计今天的冲击 $\hat e_t$。下一期新冲击的条件均值为零，因此
+\[
+\hat r^{\mathrm{AR}}_{t+1|t}=\hat\mu+\hat\phi(r_t-\hat\mu),\qquad \hat r^{\mathrm{MA}}_{t+1|t}=\hat\mu+\hat\theta\hat e_t.
+\]
+两边分别使用各自模型估计的均值。用 forecast 的输出核对手算值，收益以百分数表示。
+\begin{lstlisting}
+mu_ar, phi, _ = ar.params
+mu_ma, theta, _ = ma.params
+print(mu_ar + phi * (daily[-1] - mu_ar), ar.forecast(1)[0])
+print(mu_ma + theta * ma.resid[-1], ma.forecast(1)[0])
+\end{lstlisting}
+两种模型给下一交易日的预测约为 0.0758\% 和 0.0753\%，均接近样本均值。一次预测展示计算方法；评价预测能力还需用后续实际收益做样本外比较。
+\end{frame}
+
+\begin{frame}[fragile]{均值拟合后，残差还会前后相关吗？}
+沿用 AR(1) 残差。Ljung--Box 检验把多个滞后合在一起，原假设是第 1 至第 10 阶残差自相关均为零。已拟合一个 AR 系数，此处扣除一个自由度。
+\par\medskip
+\begin{lstlisting}
+from statsmodels.stats.diagnostic import acorr_ljungbox
+
+errors = ar.resid
+print(acorr_ljungbox(errors, lags=[10], model_df=1))
+\end{lstlisting}
+本样本统计量约 16.22，常用近似检验的 p 值约 0.062。按 5\% 水平，未发现足够证据拒绝该原假设。它考察的是有符号残差的线性相关，接下来再考察误差大小。
+\end{frame}
+
+\begin{frame}{昨天波动很大，今天的风险也会升高吗？}
+条件异方差表示：给定已有信息，下一期误差的方差随时间变化。以 ARCH(1) 为例，$h_t=\omega+\alpha e_{t-1}^2$，其中 $h_t$ 是今天的条件方差。
+\par\medskip
+设 $\omega=1$、$\alpha=0.2$，误差以百分点表示。昨天误差为 1 或 3 个百分点时，今天的条件方差分别为 1.2 和 2.8（百分点平方）。昨天误差为 $-3$ 时也得到 2.8。均值相近的两天，可以有不同的风险。
+\end{frame}
+
+\begin{frame}[fragile]{怎样检验苹果收益中的波动聚集？}
+令 $u_t$ 为苹果 AR(1) 的一步预测残差。ARCH LM 检验用过去五天的残差平方解释今天的残差平方：
+\[
+u_t^2=c+\sum_{j=1}^{5}a_j u_{t-j}^2+v_t.
+\]
+原假设为 $a_1=\cdots=a_5=0$。若这些系数联合显著，过去的冲击幅度提供了关于今天误差大小的信息。
+\begin{lstlisting}
+from statsmodels.stats.diagnostic import het_arch
+
+lm, p_lm, _, _ = het_arch(errors, nlags=5, ddof=2)
+print(round(lm, 2), round(p_lm, 4))
+\end{lstlisting}
+对上面的 AR(1) 残差，按已估计的均值与 AR 系数扣除两个自由度。LM 统计量为 18.70，p 值为 0.0022。残差平方呈现可检测的时间依赖，与此前苹果绝对收益的自相关图相呼应。HC3 调整回归系数的标准误；ARCH 关注方差如何随历史冲击变化。
+\end{frame}
+
 \section{小结与练习}
 %==============================================================
 
 \begin{frame}{本章小结}
 	\begin{itemize}
-		\item \textbf{真实数据}：\texttt{read\_csv} + 缺失值处理（\texttt{dropna}）是第一步。
-		\item \textbf{收益率}：对数收益率可加性好，是建模首选；
-			年化规则：均值 $\times 252$，波动率 $\times \sqrt{252}$。
-		\item \textbf{滚动窗口}：\texttt{rolling(n).mean()/std()}——
-			移动平均与滚动波动率；波动率聚集要求风险度量用近期数据。
-		\item \textbf{厚尾}：极端行情比正态假设更常见，风险管理不能只靠均值方差。
-		\item \textbf{回归}：\texttt{np.polyfit} 一行估计 beta；
-			相关系数说联动程度，beta 说敏感度。
-	\end{itemize}
+        \item \textbf{描述市场风险}：由价格得到日收益。SPY 有 27 个交易日的绝对收益超过 3\%，滚动波动率显示这些大幅波动在部分时期集中出现。
+        \item \textbf{解释同期联动}：市场模型中，苹果的 $\beta$ 约为 0.96，$R^2$ 约为 0.32。用 120 日窗口可以跟踪市场敏感度的变化。
+        \item \textbf{分析时间依赖}：用 AR、MA 给出下一交易日的条件均值。苹果 AR(1) 残差的十阶 Ljung--Box 检验 $p=0.062$，五阶 ARCH LM 检验 $p=0.0022$，波动幅度表现出持续性。
+    \end{itemize}
 \end{frame}
 
 \begin{frame}{课后任务与下章预告}
 	\begin{block}{课后任务}
 		\begin{enumerate}
-			\item 对 MSFT.O 重复 beta 回归，比较与苹果的 beta 大小，
-				并结合两家公司的业务特点给出解释。
-			\item 把滚动波动率窗口从 21 改为 63（一个季度），
-				观察图形平滑程度的变化。
-			\item 选做：统计 $|r|>5\%$ 的天数，查一查这些日期分别对应什么历史事件，
-				进一步体会厚尾。
-		\end{enumerate}
+            \item 选做：找出 SPY 绝对日收益超过 5\% 的日期，查阅当日市场事件。
+            \item 比较 21 日与 63 日滚动波动率的平滑程度。
+            \item 比较微软与苹果的 $\beta$ 和 $R^2$；比较苹果 60 日与 120 日滚动 $\beta$。
+            \item 对微软画收益和绝对收益的自相关图，再拟合 AR(1)、MA(1)，检查 AR 残差的 ARCH 效应。
+        \end{enumerate}
 	\end{block}
 	\begin{exampleblock}{下章预告}
 		数据从哪来？下一章讲 \textbf{数据输入输出}：CSV、Excel、HDF5，
