@@ -1114,9 +1114,18 @@ for p in positions:
 print(total_value, total_pnl)
 \end{lstlisting}
 \begin{exampleblock}{实际输出}
-{\ttfamily\small 000001 1200.0 200.0\\
-600000 1500.0 -100.0\\
-2700.0 100.0}
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrr}
+\toprule
+股票代码 & 市值（元） & 未实现盈亏（元） \\
+\midrule
+000001 & 1200.0 & 200.0 \\
+600000 & 1500.0 & -100.0 \\
+\midrule 合计 & 2700.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{exampleblock}
 \small 两笔市值分别为 1200、1500 元；盈亏为 200、−100 元。合计市值 2700 元、盈亏 100 元。这里只相加相同币种的金额。
 \par\vspace{0.1cm}{\scriptsize\color{shugray}对应 Notebook：8.15}

@@ -738,11 +738,18 @@ for count in [10, 100, 10000]:
           round(sample.std(), 3))
 \end{lstlisting}
 \begin{exampleblock}{运行输出}
-\begin{lstlisting}
-10 -0.202 0.645
-100 -0.173 0.875
-10000 -0.012 0.994
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rrr}
+\toprule
+样本量 & 样本均值 & 样本标准差 \\
+\midrule
+10 & -0.202 & 0.645 \\
+100 & -0.173 & 0.875 \\
+10000 & -0.012 & 0.994 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{exampleblock}
 \small 每行依次是样本量、样本均值、样本标准差。样本量增大通常使统计量更稳定，但误差不保证每一步都缩小。std 默认 ddof=0；样本标准差常用 ddof=1。
 \end{frame}

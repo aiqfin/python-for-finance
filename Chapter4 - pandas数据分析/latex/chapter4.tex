@@ -348,15 +348,24 @@ print(df.tail(1))
 \begin{lstlisting}
 df.info()
 \end{lstlisting}
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
 <class 'pandas.core.frame.DataFrame'>
 Index: 3 entries, 2026-07-01 to 2026-07-03
 Data columns (total 3 columns):
- #   Column  Non-Null Count  Dtype
----  ------  --------------  -----
- 0   茅台      3 non-null      float64
- 1   五粮液    3 non-null      float64
- 2   平安      3 non-null      float64
+\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rlrl}
+\toprule
+\# & Column & Non-Null Count & Dtype \\
+\midrule
+0 & 茅台 & 3 non-null & float64 \\
+1 & 五粮液 & 3 non-null & float64 \\
+2 & 平安 & 3 non-null & float64 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
 dtypes: float64(3)
 memory usage: 96.0+ bytes
 \end{lstlisting}
@@ -418,11 +427,19 @@ print(one_column)
 \begin{column}{0.48\textwidth}
 \begin{lstlisting}
 print(one_table)
-#                 茅台
-# 2026-07-01    1500.0
-# 2026-07-02    1520.0
-# 2026-07-03    1515.0
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lr}
+\toprule
+日期 & 茅台 \\
+\midrule
+2026-07-01 & 1500.0 \\
+2026-07-02 & 1520.0 \\
+2026-07-03 & 1515.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{column}
 \end{columns}
 \texttt{(3,)} 是一维 Series；\texttt{(3, 1)} 是三行一列的二维 DataFrame。两者都保留日期索引。
@@ -668,24 +685,30 @@ print(market)
 \end{lstlisting}
 \begin{columns}[T]
 \begin{column}{0.58\textwidth}
-\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize]
-     股票         日期     收盘价
-0    茅台 2026-07-01  1500.0
-1    茅台 2026-07-02  1520.0
-2    茅台 2026-07-03  1515.0
-3    茅台 2026-07-06  1530.0
-4    茅台 2026-07-07  1525.0
-5    茅台 2026-07-08  1545.0
-6   五粮液 2026-07-01   128.0
-7   五粮液 2026-07-02   129.5
-8   五粮液 2026-07-03   127.0
-9   五粮液 2026-07-06   130.0
-10  五粮液 2026-07-07   129.0
-11  五粮液 2026-07-08   131.2
-12   平安 2026-07-01    55.0
-13   平安 2026-07-02    54.5
-14   平安 2026-07-03    56.0
-\end{lstlisting}
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rllr}
+\toprule
+索引 & 股票 & 日期 & 收盘价 \\
+\midrule
+0 & 茅台 & 2026-07-01 & 1500.0 \\
+1 & 茅台 & 2026-07-02 & 1520.0 \\
+2 & 茅台 & 2026-07-03 & 1515.0 \\
+3 & 茅台 & 2026-07-06 & 1530.0 \\
+4 & 茅台 & 2026-07-07 & 1525.0 \\
+5 & 茅台 & 2026-07-08 & 1545.0 \\
+6 & 五粮液 & 2026-07-01 & 128.0 \\
+7 & 五粮液 & 2026-07-02 & 129.5 \\
+8 & 五粮液 & 2026-07-03 & 127.0 \\
+9 & 五粮液 & 2026-07-06 & 130.0 \\
+10 & 五粮液 & 2026-07-07 & 129.0 \\
+11 & 五粮液 & 2026-07-08 & 131.2 \\
+12 & 平安 & 2026-07-01 & 55.0 \\
+13 & 平安 & 2026-07-02 & 54.5 \\
+14 & 平安 & 2026-07-03 & 56.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{column}
 \begin{column}{0.38\textwidth}
 \small
@@ -752,11 +775,19 @@ print(restored)
 \begin{lstlisting}
 market = market.sort_values(["股票", "日期"])
 print(market.head(3))
-#     股票         日期    收盘价
-# 6  五粮液 2026-07-01  128.0
-# 7  五粮液 2026-07-02  129.5
-# 8  五粮液 2026-07-03  127.0
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rllr}
+\toprule
+索引 & 股票 & 日期 & 收盘价 \\
+\midrule
+6 & 五粮液 & 2026-07-01 & 128.0 \\
+7 & 五粮液 & 2026-07-02 & 129.5 \\
+8 & 五粮液 & 2026-07-03 & 127.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \begin{itemize}
 \item 排序键按先后生效：先按股票名排序，同一股票内再按日期升序。
 \item 日期在这里是\textbf{普通列}，所以用 \texttt{sort\_values}；\texttt{sort\_index} 排的是左侧行索引。
@@ -769,12 +800,19 @@ print(market.head(3))
 \small \textbf{问题：}每只股票在已有记录中的平均收盘价是多少？
 \begin{lstlisting}
 print(market.groupby("股票")["收盘价"].mean().round(2))
-# 股票
-# 五粮液     129.12
-# 平安        55.17
-# 茅台      1522.50
-# Name: 收盘价, dtype: float64
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lr}
+\toprule
+股票 & 平均收盘价（元） \\
+\midrule
+五粮液 & 129.12 \\
+平安 & 55.17 \\
+茅台 & 1522.50 \\
+\bottomrule
+\end{tabular}\quad {\scriptsize Name: 收盘价, dtype: float64}
+\end{center}
 \begin{enumerate}
 \item \texttt{groupby("股票")}：同一股票在不同日期的记录归入一组。
 \item \texttt{["收盘价"]}：指定要计算的数值列。
@@ -907,10 +945,19 @@ for name, group in market.groupby("股票", sort=False):
     print(name, len(group),
           group["收盘价"].iloc[0],
           group["收盘价"].iloc[-1])
-# 五粮液 6 128.0 131.2
-# 平安 3 55.0 56.0
-# 茅台 6 1500.0 1545.0
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\toprule
+股票 & 记录数 & 首日价 & 末日价 \\
+\midrule
+五粮液 & 6 & 128.0 & 131.2 \\
+平安 & 3 & 55.0 & 56.0 \\
+茅台 & 6 & 1500.0 & 1545.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \begin{itemize}
 \item \texttt{name} 是组名，例如“茅台”；\texttt{group} 是该股票全部记录组成的 DataFrame，保留股票、日期、收盘价三列。
 \item 每行输出依次为：股票名、记录数、首日价、末日价。
@@ -927,13 +974,19 @@ for name, group in market.groupby("股票", sort=False):
 kept = market.groupby("股票", sort=False).filter(
     lambda group: len(group) >= 5)
 print(kept.groupby("股票", sort=False).size())
-# 股票
-# 五粮液    6
-# 茅台      6
-# dtype: int64
 print(kept.shape)
-# (12, 3)
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lr}
+\toprule
+股票 & 记录数 \\
+\midrule
+五粮液 & 6 \\
+茅台 & 6 \\
+\bottomrule
+\end{tabular}\qquad \begin{tabular}[t]{l} \texttt{dtype: int64} \\ \texttt{kept.shape}: (12, 3) \end{tabular}
+\end{center}
 \begin{itemize}
 \item \texttt{lambda group: ...} 接收一组数据，返回一个布尔值：这一组是否满足条件。
 \item 茅台、五粮液各有 6 条，保留全部记录；平安仅 3 条，整组删除。
@@ -1217,17 +1270,35 @@ print(products)
 \end{frame}
 
 \begin{frame}[fragile]{1. 操作结果：两张表的粒度与键}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-   订单 商品  数量
-0   1  T   2
-1   2  C   1
-2   3  T   3
-3   4  X   1
-  商品  名称  单价
-0  T   茶  10
-1  C  咖啡  20
-2  J  果汁  15
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}l@{}}
+\textbf{订单表} \\[2pt]
+\begin{tabular}[t]{rrlr}
+\toprule
+索引 & 订单 & 商品 & 数量 \\
+\midrule
+0 & 1 & T & 2 \\
+1 & 2 & C & 1 \\
+2 & 3 & T & 3 \\
+3 & 4 & X & 1 \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}l@{}}
+\textbf{商品表} \\[2pt]
+\begin{tabular}[t]{rllr}
+\toprule
+索引 & 商品 & 名称 & 单价 \\
+\midrule
+0 & T & 茶 & 10 \\
+1 & C & 咖啡 & 20 \\
+2 & J & 果汁 & 15 \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\end{center}
 \small 订单中的 T 出现两次；商品表中的 T 只出现一次。X 暂时没有商品信息，J 暂时没有订单。
 \end{frame}
 
@@ -1241,19 +1312,37 @@ print(joined)
 print(joined["_merge"].value_counts())
 print("合并前后行数：", len(orders), len(joined))
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-   订单 商品  数量   名称    单价     _merge
-0   1  T   2    茶  10.0       both
-1   2  C   1   咖啡  20.0       both
-2   3  T   3    茶  10.0       both
-3   4  X   1  NaN   NaN  left_only
-_merge
-both          3
-left_only     1
-right_only    0
-Name: count, dtype: int64
-合并前后行数： 4 4
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}l@{}}
+\textbf{左连接结果} \\[2pt]
+\begin{tabular}[t]{rrlr lrl}
+\toprule
+索引 & 订单 & 商品 & 数量 & 名称 & 单价 & \texttt{\_merge} \\
+\midrule
+0 & 1 & T & 2 & 茶 & 10.0 & both \\
+1 & 2 & C & 1 & 咖啡 & 20.0 & both \\
+2 & 3 & T & 3 & 茶 & 10.0 & both \\
+3 & 4 & X & 1 & NaN & NaN & left\_only \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}l@{}}
+\textbf{匹配状态计数} \\[2pt]
+\begin{tabular}[t]{lr}
+\toprule
+\texttt{\_merge} & count \\
+\midrule
+both & 3 \\
+left\_only & 1 \\
+right\_only & 0 \\
+\bottomrule
+\end{tabular} \\ {\scriptsize dtype: int64}
+\end{tabular}
+\par\smallskip
+合并前 4 行，合并后 4 行。
+\end{center}
 \small 4 笔订单全部保留。X 的名称与单价缺失，标记为 left\_only；其余 3 行为 both。right\_only 为 0，因为左连接不保留仅右表出现的 J。
 \end{frame}
 
@@ -1268,19 +1357,36 @@ print("内连接、外连接行数：", len(inner), len(outer))
 print(inner[["订单", "商品"]])
 print(outer[["订单", "商品", "_merge"]])
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-内连接、外连接行数： 3 5
-   订单 商品
-0   1  T
-1   2  C
-2   3  T
-    订单 商品      _merge
-0  2.0  C        both
-1  NaN  J  right_only
-2  1.0  T        both
-3  3.0  T        both
-4  4.0  X   left_only
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}l@{}}
+\textbf{内连接（3 行）} \\[2pt]
+\begin{tabular}[t]{rrl}
+\toprule
+索引 & 订单 & 商品 \\
+\midrule
+0 & 1 & T \\
+1 & 2 & C \\
+2 & 3 & T \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}l@{}}
+\textbf{外连接（5 行）} \\[2pt]
+\begin{tabular}[t]{rrll}
+\toprule
+索引 & 订单 & 商品 & \texttt{\_merge} \\
+\midrule
+0 & 2.0 & C & both \\
+1 & NaN & J & right\_only \\
+2 & 1.0 & T & both \\
+3 & 3.0 & T & both \\
+4 & 4.0 & X & left\_only \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\end{center}
 \small inner 中订单 4（X）消失；outer 中 X 保留，并新增仅在右表出现的 J，其订单号为 NaN。
 \end{frame}
 \begin{frame}[fragile]{课堂练习：3. 内连接与外连接：观察谁消失、谁新增}
@@ -1303,17 +1409,23 @@ print(expanded[["订单", "商品", "数量", "单价"]])
 print("重复商品键数：", bad_products.duplicated("商品").sum())
 # 加 validate="many_to_one" 将直接报错，课堂可自行尝试。
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-合并前后行数： 4 6
-   订单 商品  数量    单价
-0   1  T   2  10.0
-1   1  T   2  10.0
-2   2  C   1  20.0
-3   3  T   3  10.0
-4   3  T   3  10.0
-5   4  X   1   NaN
-重复商品键数： 1
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rrlrr}
+\toprule
+索引 & 订单 & 商品 & 数量 & 单价 \\
+\midrule
+0 & 1 & T & 2 & 10.0 \\
+1 & 1 & T & 2 & 10.0 \\
+2 & 2 & C & 1 & 20.0 \\
+3 & 3 & T & 3 & 10.0 \\
+4 & 3 & T & 3 & 10.0 \\
+5 & 4 & X & 1 & NaN \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+合并前 4 行，合并后 6 行。重复商品键数为 1。
+\end{center}
 \small 订单 1、3 都购买 T，各匹配到两条商品记录，因此各出现两次：4 行变为 6 行。
 \end{frame}
 
@@ -1327,16 +1439,24 @@ all_orders = pd.concat([orders, next_orders], ignore_index=True)
 print(all_orders)
 print(all_orders["订单"].is_unique)
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-   订单 商品  数量
-0   1  T   2
-1   2  C   1
-2   3  T   3
-3   4  X   1
-4   5  C   2
-5   6  T   1
-True
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rrlr}
+\toprule
+索引 & 订单 & 商品 & 数量 \\
+\midrule
+0 & 1 & T & 2 \\
+1 & 2 & C & 1 \\
+2 & 3 & T & 3 \\
+3 & 4 & X & 1 \\
+\midrule
+4 & 5 & C & 2 \\
+5 & 6 & T & 1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+订单号唯一性检查：\texttt{True}
+\end{center}
 \small 前 4 行来自原订单，后 2 行来自新增订单；True 表示订单号仍唯一。
 \end{frame}
 
@@ -1348,11 +1468,17 @@ left = pd.Series([80, 90], index=["001", "002"], name="数学")
 right = pd.Series([70, 85], index=["002", "001"], name="英语")
 print(pd.concat([left, right], axis=1))
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-     数学  英语
-001  80  85
-002  90  70
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrr}
+\toprule
+索引（学号） & 数学 & 英语 \\
+\midrule
+001 & 80 & 85 \\
+002 & 90 & 70 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 001 的数学 80 与英语 85 对齐；002 的数学 90 与英语 70 对齐。右侧 Series 的原排列顺序不决定拼接位置。
 \end{frame}
 
@@ -1374,12 +1500,17 @@ print(best)
 \end{frame}
 
 \begin{frame}[fragile]{7. 操作结果：重复组合：先决定是否需要聚合}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-课程   数学  英语
-学号
-001  80  90
-002  88  85
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrr}
+\toprule
+ & \multicolumn{2}{c}{课程} \\ \cmidrule(lr){2-3} 学号 & 数学 & 英语 \\
+\midrule
+001 & 80 & 90 \\
+002 & 88 & 85 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 002 的数学有 70、88 两次记录，max 得到 88；001 的数学仍为 80。这里的值来自明确的聚合规则。
 \end{frame}
 \begin{frame}[fragile]{课堂练习：7. 重复组合：先决定是否需要聚合}
@@ -1403,25 +1534,50 @@ print(indexed.reset_index())
 \end{frame}
 
 \begin{frame}[fragile]{8. 操作结果：多层索引：把组合键显式写出来}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-        成绩
-学号  课程
-001 数学  80
-    英语  90
-002 数学  70
-    英语  85
-80
-     成绩
-课程   数学  英语
-学号
-001  80  90
-002  70  85
-    学号  课程  成绩
-0  001  数学  80
-1  001  英语  90
-2  002  数学  70
-3  002  英语  85
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}l@{}}
+\textbf{组合索引} \\[2pt]
+\begin{tabular}[t]{llr}
+\toprule
+学号 & 课程 & 成绩 \\
+\midrule
+001 & 数学 & 80 \\
+ & 英语 & 90 \\
+002 & 数学 & 70 \\
+ & 英语 & 85 \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}l@{}}
+\textbf{\texttt{unstack}} \\[2pt]
+\begin{tabular}[t]{lrr}
+\toprule
+ & \multicolumn{2}{c}{成绩} \\ 课程 & 数学 & 英语 \\ 学号 & & \\
+\midrule
+001 & 80 & 90 \\
+002 & 70 & 85 \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}l@{}}
+\textbf{\texttt{reset\_index}} \\[2pt]
+\begin{tabular}[t]{rllr}
+\toprule
+索引 & 学号 & 课程 & 成绩 \\
+\midrule
+0 & 001 & 数学 & 80 \\
+1 & 001 & 英语 & 90 \\
+2 & 002 & 数学 & 70 \\
+3 & 002 & 英语 & 85 \\
+\bottomrule
+\end{tabular}
+\end{tabular}
+\par\smallskip
+\texttt{indexed.loc[("001", "数学"), "成绩"]} 的结果为 80。
+\end{center}
 \small 先显示组合索引表；用（001，数学）定位得到 80。unstack 将课程移到列上，reset\_index 将索引还原为普通列。
 \end{frame}
 
@@ -1435,14 +1591,20 @@ print(matched[["订单", "名称", "金额"]])
 print("已知金额合计：", matched["金额"].sum())  # 70
 print("未匹配订单数：", (joined["_merge"] == "left_only").sum())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-   订单  名称    金额
-0   1   茶  20.0
-1   2  咖啡  20.0
-2   3   茶  30.0
-已知金额合计： 70.0
-未匹配订单数： 1
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{rrlr}
+\toprule
+索引 & 订单 & 名称 & 金额 \\
+\midrule
+0 & 1 & 茶 & 20.0 \\
+1 & 2 & 咖啡 & 20.0 \\
+2 & 3 & 茶 & 30.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+已知金额合计：70.0 元。未匹配订单数：1。
+\end{center}
 \small 已知金额合计 70 元仅覆盖匹配成功的 3 笔订单；X 的 1 笔订单仍待补充单价，不能把 70 元称为全部订单总额。
 \end{frame}
 \begin{frame}[fragile]{课堂练习：9. 综合检查：只汇总匹配成功的金额}
@@ -1598,16 +1760,21 @@ pd.set_option("display.unicode.east_asian_width", True)
 ts_prices = prices_wide.copy()
 print(ts_prices.to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            茅台  五粮液  平安
-日期
-2026-07-01  1500   128.0  55.0
-2026-07-02  1520   129.5  54.5
-2026-07-03  1515   127.0  56.0
-2026-07-06  1530   130.0   NaN
-2026-07-07  1525   129.0   NaN
-2026-07-08  1545   131.2   NaN
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-01 & 1500 & 128.0 & 55.0 \\
+2026-07-02 & 1520 & 129.5 & 54.5 \\
+2026-07-03 & 1515 & 127.0 & 56.0 \\
+2026-07-06 & 1530 & 130.0 & NaN \\
+2026-07-07 & 1525 & 129.0 & NaN \\
+2026-07-08 & 1545 & 131.2 & NaN \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 索引已经是 \texttt{DatetimeIndex}，并按日期升序排列。7月3日之后是7月6日；平安后3个观测日缺报价。本节保留这些缺失值。
 \end{frame}
 
@@ -1623,11 +1790,18 @@ print(ts_prices.loc["2026-07-02":"2026-07-03"].to_string())
 \begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
 DatetimeIndex(['2026-07-03', '2026-07-06'], dtype='datetime64[ns]', freq=None)
 ['2026-07-01', '2026-07-02', '2026-07-03', '2026-07-06', '2026-07-07', '2026-07-08']
-            茅台  五粮液  平安
-日期
-2026-07-02  1520   129.5  54.5
-2026-07-03  1515   127.0  56.0
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-02 & 1520 & 129.5 & 54.5 \\
+2026-07-03 & 1515 & 127.0 & 56.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small \texttt{B} 表示周一至周五，不排除交易所节假日；实际交易日应以交易所日历为准。日期标签切片包含两端。
 \end{frame}
 
@@ -1644,14 +1818,22 @@ print(gaps.to_string())
 \begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
 3 days 00:00:00
 2026-07-04 00:00:00
-日期
-2026-07-01      NaT
-2026-07-02   1 days
-2026-07-03   1 days
-2026-07-06   3 days
-2026-07-07   1 days
-2026-07-08   1 days
 \end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lr}
+\toprule
+日期 & 距上一观测的时间 \\
+\midrule
+2026-07-01 & NaT \\
+2026-07-02 & 1 days \\
+2026-07-03 & 1 days \\
+2026-07-06 & 3 days \\
+2026-07-07 & 1 days \\
+2026-07-08 & 1 days \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 周五到周一相隔3个日历日，但在本表中只跨一个观测间隔。\texttt{Timedelta(days=1)} 加一天会到周六，并不等于下一个交易日。
 \end{frame}
 
@@ -1663,17 +1845,30 @@ s = ts_prices["茅台"].head(3)
 print(pd.DataFrame({"原价": s, "上一行价格": s.shift(1)}).to_string())
 print(s.shift(1, freq="D").to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            原价  上一行价格
-日期
-2026-07-01  1500         NaN
-2026-07-02  1520      1500.0
-2026-07-03  1515      1520.0
-日期
-2026-07-02    1500
-2026-07-03    1520
-2026-07-04    1515
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrr}
+\multicolumn{3}{c}{\textbf{移动数值}} \\
+\toprule
+日期 & 原价 & 上一行价格 \\
+\midrule
+2026-07-01 & 1500 & NaN \\
+2026-07-02 & 1520 & 1500.0 \\
+2026-07-03 & 1515 & 1520.0 \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}[t]{lr}
+\multicolumn{2}{c}{\textbf{移动日期标签}} \\
+\toprule
+日期 & 茅台价格 \\
+\midrule
+2026-07-02 & 1500 \\
+2026-07-03 & 1520 \\
+2026-07-04 & 1515 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small \texttt{shift(1)} 保留索引、移动数值，首行缺失；\texttt{shift(1, freq="D")} 保留数值、移动日期标签，最后一个标签变成周六。计算相邻观测收益率用前者。
 \end{frame}
 
@@ -1687,16 +1882,21 @@ changes = pd.DataFrame({
     "平安收益率(%)": ts_prices["平安"].pct_change(fill_method=None) * 100})
 print(changes.round(2).to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            茅台价差  茅台收益率(%)  平安收益率(%)
-日期
-2026-07-01       NaN            NaN            NaN
-2026-07-02      20.0           1.33          -0.91
-2026-07-03      -5.0          -0.33           2.75
-2026-07-06      15.0           0.99            NaN
-2026-07-07      -5.0          -0.33            NaN
-2026-07-08      20.0           1.31            NaN
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\toprule
+日期 & 茅台价差 & 茅台收益率（\%） & 平安收益率（\%） \\
+\midrule
+2026-07-01 & NaN & NaN & NaN \\
+2026-07-02 & 20.0 & 1.33 & -0.91 \\
+2026-07-03 & -5.0 & -0.33 & 2.75 \\
+2026-07-06 & 15.0 & 0.99 & NaN \\
+2026-07-07 & -5.0 & -0.33 & NaN \\
+2026-07-08 & 20.0 & 1.31 & NaN \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 整表计算写作 \texttt{ts\_prices.pct\_change(fill\_method=None)}。首行无前值；任一期价格缺失时收益率也缺失。7月6日的收益率跨周末，不是单个日历日的收益率。
 \end{frame}
 
@@ -1708,16 +1908,28 @@ weekly_last = ts_prices.resample("W-FRI").last()
 print(weekly_last.to_string())
 print(ts_prices.resample("W-FRI").mean().round(2).to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            茅台  五粮液  平安
-日期
-2026-07-03  1515   127.0  56.0
-2026-07-10  1545   131.2   NaN
-               茅台  五粮液   平安
-日期
-2026-07-03  1511.67  128.17  55.17
-2026-07-10  1533.33  130.07    NaN
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\multicolumn{4}{c}{\textbf{周末价格（元）}} \\
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-03 & 1515 & 127.0 & 56.0 \\
+2026-07-10 & 1545 & 131.2 & NaN \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}[t]{lrrr}
+\multicolumn{4}{c}{\textbf{周平均价格（元）}} \\
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-03 & 1511.67 & 128.17 & 55.17 \\
+2026-07-10 & 1533.33 & 130.07 & NaN \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small \texttt{W-FRI} 默认右闭、标记在周五：7月3日所在组包括截至该日的一周。7月10日只是分组标签，本样本实际仅到7月8日，因此第二组不是完整一周。
 \end{frame}
 
@@ -1728,16 +1940,28 @@ print(ts_prices.resample("W-FRI").mean().round(2).to_string())
 print(ts_prices.resample("W-FRI").count().to_string())
 print(ts_prices["茅台"].resample("W-FRI").ohlc().to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            茅台  五粮液  平安
-日期
-2026-07-03     3       3     3
-2026-07-10     3       3     0
-            open  high   low  close
-日期
-2026-07-03  1500  1520  1500   1515
-2026-07-10  1530  1545  1525   1545
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\multicolumn{4}{c}{\textbf{每周有效报价数}} \\
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-03 & 3 & 3 & 3 \\
+2026-07-10 & 3 & 3 & 0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}[t]{lrrrr}
+\multicolumn{5}{c}{\textbf{茅台周内日收盘价（元）}} \\
+\toprule
+日期 & open & high & low & close \\
+\midrule
+2026-07-03 & 1500 & 1520 & 1500 & 1515 \\
+2026-07-10 & 1530 & 1545 & 1525 & 1545 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small \texttt{last} 取每列最后一个非缺失值，\texttt{mean} 取均值，\texttt{count} 数有效值。本例 \texttt{ohlc} 的四列是周内日收盘价的首值、最大、最小、末值，\alert{不是完整周K线}；真正周K线需日开高低收数据。价格通常不求和，成交量才常用 \texttt{sum}。
 \end{frame}
 
@@ -1749,15 +1973,27 @@ weekly_ret = weekly_last.pct_change(fill_method=None)
 print((weekly_ret * 100).round(2).to_string())
 print(ts_prices.resample("ME").last().to_string())
 \end{lstlisting}
-\begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\scriptsize]
-            茅台  五粮液  平安
-日期
-2026-07-03   NaN     NaN   NaN
-2026-07-10  1.98    3.31   NaN
-            茅台  五粮液  平安
-日期
-2026-07-31  1545   131.2  56.0
-\end{lstlisting}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrrr}
+\multicolumn{4}{c}{\textbf{周收益率（\%）}} \\
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-03 & NaN & NaN & NaN \\
+2026-07-10 & 1.98 & 3.31 & NaN \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tabular}[t]{lrrr}
+\multicolumn{4}{c}{\textbf{月末价格（元）}} \\
+\toprule
+日期 & 茅台 & 五粮液 & 平安 \\
+\midrule
+2026-07-31 & 1545 & 131.2 & 56.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \small 茅台第二组为 $(1545/1515-1)\times100\%\approx1.98\%$，只覆盖7月3日至8日。月末标签7月31日对应的也是样本内最后有效报价，不是真实月末价格。只有一个月分组，无法计算月间收益率。
 \end{frame}
 
