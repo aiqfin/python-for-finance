@@ -20,8 +20,9 @@
 | 第11章 | 股票日频收益率分析 | `Chapter11 - 股票日频收益率分析/latex/chapter11.pdf` | `Chapter11 - 股票日频收益率分析/notebooks/11_股票日频收益率分析.ipynb` |
 | 第12章 | 横截面排序与股票组合 | `Chapter12 - 横截面排序与股票组合/latex/chapter12.pdf` | [章节入口](Chapter12%20-%20横截面排序与股票组合/README.md) |
 | 第13章 | 横截面量价策略 | `Chapter13 - 横截面量价策略/latex/chapter13.pdf` | [章节入口](Chapter13%20-%20横截面量价策略/README.md) |
+| 第14章 | 资产定价与 CAPM | [课件 PDF](Chapter14%20-%20资产定价与CAPM/latex/chapter14.pdf) | [章节入口](Chapter14%20-%20资产定价与CAPM/README.md) |
 
-工具篇安排在第1章之后，集中讲授环境配置、VS Code、以 Qoder 为例的 AI 编程及 Git 工作流程；第2—13章编号保持不变。
+工具篇安排在第1章之后，集中讲授环境配置、VS Code、以 Qoder 为例的 AI 编程及 Git 工作流程。第2—14章编号保持不变。
 
 ## 上机练习
 
@@ -37,7 +38,7 @@
 
 ```
 .
-├── ChapterN - 主题/         # 第1–13章统一命名
+├── ChapterN - 主题/         # 第1–14章统一命名
 │   ├── README.md            #   本章入口与运行说明
 │   ├── notebooks/           #   教学Notebook（有代码的章节）
 │   │   └── *.ipynb
@@ -84,7 +85,7 @@ uv sync --locked
 
 | 类别 | 包 |
 |------|-----|
-| 科学计算 | numpy, pandas, scipy |
+| 科学计算 | numpy, pandas, scipy, statsmodels |
 | 可视化 | matplotlib, seaborn |
 | 机器学习 / 符号计算 | scikit-learn, sympy |
 | 金融数据 | pandas-datareader |

@@ -1,0 +1,453 @@
+% !TeX program = xelatex
+\documentclass[9pt]{ctexbeamer}
+\usepackage{style/shubeamer}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\setmainfont{CMU Serif}
+\setsansfont{CMU Sans Serif}
+\graphicspath{{figures/}}
+\input{analysis_numbers.tex}
+\title[资产定价与 CAPM]{Python金融数据分析}
+\subtitle{第14章\texorpdfstring{\quad}{ }资产定价与 CAPM}
+\author[王伟冠, 吕文俊]{王伟冠, 吕文俊\texorpdfstring{\quad}{ }经济学院金融系}
+\institute[SHU]{上海大学}
+\date{\today}
+\newcommand{\nbref}[1]{\par\vspace{0.3cm}{\scriptsize\color{shugray}对应 Notebook 第#1节}}
+\newcommand{\chartpage}[3]{\begin{frame}{#1}\centering\includegraphics[width=.98\textwidth,height=.68\textheight,keepaspectratio]{#2}\par\small #3\end{frame}}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{两笔钱投了同样久，怎样比较成绩？}
+第13章留出段从2025年1月2日到2026年8月13日。期初各投入1元。
+\begin{columns}[T]
+\begin{column}{.46\textwidth}
+\begin{block}{合成组合}
+\centering\Large \ComboTotal\%\par\small 跳月动量、低波动、低换手
+\end{block}
+\end{column}
+\begin{column}{.46\textwidth}
+\begin{block}{同池等权基准}
+\centering\Large \MarketTotal\%\par\small 同一候选池中的全部股票
+\end{block}
+\end{column}
+\end{columns}
+\vspace{.45cm}
+\begin{itemize}
+\item 期末谁的钱更多？这一步看累计收益就能回答。
+\item 如果一方承担的市场风险更少，该拿什么作对照？
+\item 换一个对照后，还能否得出相同判断？
+\end{itemize}
+\nbref{4}
+\end{frame}
+\begin{frame}{从组合选择到资产定价}\tableofcontents\end{frame}
+
+\section{分散化与市场风险}
+\begin{frame}[fragile]{每多印一份讲义，需要多长时间？}
+\begin{center}
+\begin{tabular}{lccc}\toprule
+任务 & 第一次 & 第二次 & 第三次\\\midrule
+份数 $x$ & 1 & 2 & 3\\
+用时 $y$（分钟） & 3 & 5 & 7\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{lstlisting}
+copies = pd.Series([1, 2, 3])
+minutes = pd.Series([3, 5, 7])
+slope = minutes.cov(copies) / copies.var()
+intercept = minutes.mean() - slope * copies.mean()
+\end{lstlisting}
+减去各自均值后，份数为 $(-1,0,1)$，用时为 $(-2,0,2)$。\\
+斜率为 $(2+0+2)/(1+0+1)=2$ 分钟/份。\\
+在均值点 $(2,5)$ 代入，固定准备时间为 $5-2\times2=1$ 分钟。
+\nbref{1}
+\end{frame}
+
+\begin{frame}{总波动相同，谁在市场下跌时更让人担心？}
+假设三种状态等可能。每个数字表示收益偏离自身均值多少个百分点。
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lrrr}\toprule
+状态 & 市场 & 甲 & 乙\\\midrule
+市场偏低 & $-1$ & $-2$ & $0$\\
+市场居中 & $0$ & $0$ & $-2$\\
+市场偏高 & $1$ & $2$ & $2$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{block}{只把三个结果换了顺序}
+甲、乙的总体标准差都约为1.633个百分点。\\
+市场最差时，甲也处在最差状态，乙却恰好处于均值。
+\end{block}
+把市场偏差当作 $x$，分别计算甲和乙对市场的斜率。
+\nbref{2}
+\end{frame}
+
+\begin{frame}{贝塔衡量与市场同涨同跌的程度}
+\[
+\beta_i=\frac{\mathrm{Cov}(R_i,R_M)}{\mathrm{Var}(R_M)}
+=\rho_{iM}\frac{\sigma_i}{\sigma_M}
+\]
+\begin{columns}[T]
+\begin{column}{.47\textwidth}
+\begin{block}{甲的市场贝塔}
+\[\beta_{\text{甲}}=\frac{2+0+2}{1+0+1}=2\]
+\end{block}
+\end{column}
+\begin{column}{.47\textwidth}
+\begin{block}{乙的市场贝塔}
+\[\beta_{\text{乙}}=\frac{0+0+2}{1+0+1}=1\]
+\end{block}
+\end{column}
+\end{columns}
+\vspace{.35cm}
+市场自身的贝塔为1，无风险资产的贝塔为0。\\
+相关系数在 $-1$ 和 $1$ 之间，贝塔还要乘波动率之比，可以大于1。
+\nbref{2}
+\end{frame}
+
+\begin{frame}{第10章的协方差为什么又出现了？}
+已经持有市场组合 $M$，借入一小笔钱，按初始财富的比例 $h$ 增持资产 $i$。无风险利率事先确定。
+\[
+R_{\text{新}}=R_M+h(R_i-R_f)
+\]
+\begin{block}{用两资产组合的方差公式展开}
+\[
+\mathrm{Var}(R_{\text{新}})-\mathrm{Var}(R_M)
+=2h\,\mathrm{Cov}(R_i,R_M)+h^2\mathrm{Var}(R_i)
+\]
+\end{block}
+\begin{itemize}
+\item $h=1\%$ 时，$h^2$ 只有 $0.0001$。初始边际风险取决于协方差。
+\item 许多相互独立的公司冲击可以分散，市场共同冲击却会同时影响许多持仓。
+\end{itemize}
+\nbref{2}
+\end{frame}
+
+\section{CAPM 与证券市场线}
+\begin{frame}{从个人最优组合到市场均衡}
+\begin{block}{第10章的问题}
+给定预期收益、方差和协方差，投资者如何选择组合？
+\end{block}
+\begin{enumerate}
+\item 假设大家都只考虑一个时期，按均值和方差选组合，对这些参数有共同预期，交易无摩擦。
+\item 大家可以按同一无风险利率借贷，因而选择同一个风险资产切点组合，投入比例可以不同。
+\item 市场出清时，全体投资者合计持有全部风险资产。共同的风险组合只能按各资产的市场价值占比持有。
+\end{enumerate}
+\vspace{.25cm}
+\textbf{反过来问}\quad 什么样的预期收益能让投资者愿意持有这些资产？
+\nbref{3}
+\end{frame}
+
+\begin{frame}{一单位市场风险应获得多少补偿？}
+切点处，每单位边际风险对应的预期补偿相同。把共同的比例记为 $\lambda$。
+\[
+E(R_i)-R_f=\lambda\,\mathrm{Cov}(R_i,R_M)
+\]
+令 $i=M$，可得 $\lambda=[E(R_M)-R_f]/\mathrm{Var}(R_M)$。代回上式。
+\begin{block}{资本资产定价模型（Capital Asset Pricing Model）}
+\[
+E(R_i)=R_f+\underbrace{\beta_i}_{\text{市场风险暴露}}\,
+\underbrace{[E(R_M)-R_f]}_{\text{预期市场风险溢价}}
+\]
+\end{block}
+无风险收益补偿资金占用，承担系统性风险再获得相应的预期补偿。\\
+单期实际收益可能与预期相差很大。
+\nbref{3}
+\end{frame}
+
+\begin{frame}[fragile]{一年后预期收到108元，今天愿意付多少？}
+一年期假设情景中，无风险收益率为2\%，市场预期收益率为8\%。
+\begin{lstlisting}
+rf_year, expected_m = 0.02, 0.08
+premium = expected_m - rf_year
+betas = np.array([0, 0.5, 1, 1.5])
+required = rf_year + betas * premium
+\end{lstlisting}
+\[
+P_0=\frac{E(X_1)}{1+E(R_i)},\qquad E(X_1)=108\text{ 元}
+\]
+\begin{center}
+\begin{tabular}{ccc}\toprule
+贝塔 & 要求收益率 & 今天的价格\\\midrule
+0.5 & $2\%+0.5\times6\%=5\%$ & $108/1.05=102.86$ 元\\
+1.5 & $2\%+1.5\times6\%=11\%$ & $108/1.11=97.30$ 元\\\bottomrule
+\end{tabular}
+\end{center}
+预期总支付相同。承担更多市场风险的一方要求更低的买入价格。
+\nbref{3.1}
+\end{frame}
+\chartpage{证券市场线：横轴是贝塔}{sml.png}{每个点代表一种风险水平。贝塔每增加0.5，要求年收益率增加3个百分点。\\图中斜率为预期市场风险溢价6\%，截距为无风险收益率2\%。}
+
+\section{从组合日收益估计贝塔}
+\begin{frame}{一行看同一天的三个组合}
+\small
+\texttt{data/portfolio\_daily.csv}\quad 2022-03-01 至 2026-08-13，共1,082行。
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lp{7.2cm}}\toprule
+字段 & 读法\\\midrule
+\texttt{date} & 交易日，三列收益按日期配对。\\
+\texttt{combo\_G5} & 第13章合成排名最高组，月末等权建仓。\\
+\texttt{ALL} & 第13章同池等权基准，用于回答开头的问题。\\
+\texttt{VW} & 第12章全池市值加权基准，用于更换市场代理。\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item 收益均为小数，0.01代表1\%。月内权重漂移，未扣交易成本。
+\item 两个基准均为课程自建A股组合，只覆盖理论市场的一部分。
+\end{itemize}
+{\scriptsize\color{shugray}对应 Notebook 第4节。源自第11章本地 CSMAR 行情及第12、13章组合输出。}
+\end{frame}
+
+\begin{frame}[fragile]{先核对上一章的结果}
+\begin{lstlisting}
+daily = pd.read_csv(DATA / "portfolio_daily.csv",
+                    parse_dates=["date"], index_col="date")
+dev = daily.loc[daily.index < "2025-01-01"]
+test = daily.loc[daily.index >= "2025-01-01"]
+nav = (1 + test[["combo_G5", "ALL"]]).cumprod()
+total = nav.iloc[-1] - 1
+\end{lstlisting}
+\begin{itemize}
+\item 开发段691天，留出段391天。检查日期唯一、升序，三列没有缺失。
+\item 每日用昨天的资金乘以 $1+R_t$，连乘后得到期末净值。
+\item 这段历史在第13章已看过，本章用它回顾过去的表现。
+\end{itemize}
+\nbref{4}
+\end{frame}
+\chartpage{留出段：同投1元，期末相差约0.137元}{nav.png}{累计收益差约为13.67个百分点。下一步按交易日比较，\\用日算术均值分解收益差，保留复利净值回答期末财富问题。}
+
+\begin{frame}[fragile]{超额收益与主动收益，减去的对象有什么不同？}
+缺少历史利率。假设年有效无风险利率为2\%，按252个交易日换算。
+\begin{lstlisting}
+rf = (1 + rf_year)**(1 / 252) - 1
+x = test["ALL"] - rf
+y = test["combo_G5"] - rf
+\end{lstlisting}
+\begin{block}{两列超额收益}
+$x_t=R_{M,t}-R_{f,t}$，$y_t=R_{p,t}-R_{f,t}$。每天都减去约0.786个基点。
+\end{block}
+\begin{block}{一列主动收益}
+$y_t-x_t=R_{p,t}-R_{M,t}$。比较策略与基准，无风险收益相消。
+\end{block}
+1个基点（bp）等于0.01个百分点。收益小数乘以10,000就得到bp。
+\nbref{5}
+\end{frame}
+
+\begin{frame}{从事前的预期关系到事后的拟合直线}
+\[
+y_t=\alpha+\beta x_t+\varepsilon_t
+\]
+\begin{itemize}
+\item $\beta$ 衡量组合超额收益对市场超额收益的敏感度。
+\item $\alpha$ 是截距，市场超额为零时，直线给出的组合超额收益为 $\alpha$。
+\item $\varepsilon_t$ 是当期误差，估计后用实际值与拟合值的差观察残差。
+\end{itemize}
+\begin{alertblock}{既然 CAPM 预言截距为零，为什么还要估计它？}
+在市场代理准确、贝塔稳定等条件下，零截距是可以检验的限制。\\
+事先强制直线过原点，就无法从截距判断样本偏离了多少。
+\end{alertblock}
+\nbref{5.1}
+\end{frame}
+
+\begin{frame}[fragile]{先用协方差求斜率，再用均值求截距}
+普通最小二乘法（OLS）让所有点到直线的纵向距离的平方和最小。
+\begin{lstlisting}
+beta = y.cov(x) / x.var()
+alpha = y.mean() - beta * x.mean()
+fitted = alpha + beta * x
+resid = y - fitted
+\end{lstlisting}
+\begin{block}{留出段的拟合结果}
+$\hat\beta=\DailyBeta$，$\hat\alpha=\DailyAlpha$ bp/日。\\
+市场超额每高1个百分点，拟合的组合超额平均高约$\DailyBeta$个百分点。
+\end{block}
+例如2025年1月2日，组合实际超额约为$-2.296\%$，拟合为$-1.126\%$，当天残差约为$-1.171$个百分点（按未舍入值计算）。
+\nbref{5.1}
+\end{frame}
+\chartpage{证券特征线：每个点是一个交易日}{regression.png}{灰色虚线表示组合与基准收益相同。橙色拟合线更平缓。\\散点与橙线的纵向差是当天的残差。}
+
+\begin{frame}{请先读横轴，再解释斜率}
+\begin{columns}[T]
+\begin{column}{.48\textwidth}
+\centering\textbf{证券市场线}\\
+\includegraphics[width=\linewidth]{sml.png}
+\raggedright\small
+横轴为贝塔，纵轴为预期年收益率。\\[4pt]
+斜率为预期市场风险溢价，本例假设为6\%。
+\end{column}
+\begin{column}{.48\textwidth}
+\centering\textbf{证券特征线}\\
+\includegraphics[width=\linewidth]{regression.png}
+\raggedright\small
+横轴为市场日超额收益，纵轴为组合日超额收益。\\[4pt]
+斜率为估计贝塔，本例约为$\DailyBeta$。
+\end{column}
+\end{columns}
+\nbref{3.2、5.1}
+\end{frame}
+
+\section{收益分解与估计误差}
+\begin{frame}{跑输基准，截距就一定为负吗？}
+带截距的最小二乘回归中，样本残差的平均值为零。因此
+\[
+\bar y=\hat\alpha+\hat\beta\bar x.
+\]
+从两边同时减去市场日均超额收益 $\bar x$。
+\begin{block}{把日均主动收益分成两项}
+\[
+\underbrace{\overline{R_p-R_M}}_{\text{日均主动收益}}
+=\underbrace{(\hat\beta-1)\bar x}_{\text{市场暴露差贡献}}
++\underbrace{\hat\alpha}_{\text{截距}}
+\]
+\end{block}
+先把截距设想为零。若 $\bar x>0$ 且 $\hat\beta<1$，第一项是什么符号？\\
+若市场日均超额收益为负，答案如何改变？
+\nbref{6}
+\end{frame}
+
+\begin{frame}[fragile]{把391个交易日的差额算清楚}
+\begin{lstlisting}
+market_part = (beta - 1) * x.mean()
+active = (y - x).mean()
+\end{lstlisting}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lr}\toprule
+项目 & bp/日\\\midrule
+基准日均超额 & $\MeanMarket$\\
+组合日均超额 & $\MeanCombo$\\\midrule
+市场暴露差贡献 & $\ExposurePart$\\
+截距 & $+\DailyAlpha$\\\midrule
+日均主动收益 & $\MeanActive$\\\bottomrule
+\end{tabular}
+\end{center}
+在这段上涨样本里，较小的市场暴露足以解释大部分日均差距。\\
+各项均用未舍入的数值计算。这里的加法只针对算术平均值。
+\nbref{6}
+\end{frame}
+
+\begin{frame}[fragile]{给策略找一个贝塔相同的对照组合}
+假设每天重新配置，约63.4\%投入同池基准，其余资金获得无风险收益。
+\[
+R_{\text{对照},t}=\hat\beta R_{M,t}+(1-\hat\beta)R_{f,t}
+\]
+\begin{lstlisting}
+matched = beta * test["ALL"] + (1 - beta) * rf
+\end{lstlisting}
+\begin{block}{改用这个对照，差额是多少？}
+策略减对照等于 $y_t-\hat\beta x_t$。样本平均后只剩下截距，约为每天 $+\DailyAlpha$ bp。
+\end{block}
+这个权重用整段留出数据估出。要在期初实际执行，只能使用当时已经知道的信息。
+\nbref{6}
+\end{frame}
+
+\begin{frame}[fragile]{一个略高于零的截距，有多大估计误差？}
+\begin{lstlisting}
+import statsmodels.api as sm
+X = sm.add_constant(x.rename("market"))
+fit = sm.OLS(y, X).fit(cov_type="HAC",
+                       cov_kwds={"maxlags": 5}, use_t=False)
+lo, hi = fit.conf_int().loc["const"] * 10000
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{add\_constant} 加入一列1，用来估计截距。
+\item 日残差可能有异方差和自相关，采用HAC标准误。滞后上限设为5个交易日，约一周，作为课堂示范。
+\item 用大样本正态近似计算95\%置信区间。标准误影响区间，拟合直线保持不变。
+\end{itemize}
+\nbref{7}
+\end{frame}
+
+\begin{frame}{拟合程度高，能证明有选股能力吗？}
+\begin{block}{问题一：日收益变动有多少可由直线解释？}
+\[
+R^2=1-\frac{\sum_t\hat\varepsilon_t^2}{\sum_t(y_t-\bar y)^2}=\RsqPct\%
+\]
+分母衡量样本中日超额收益的变动。不能用这个比例分配累计利润。
+\end{block}
+\begin{block}{问题二：截距能否与零区分开？}
+日截距估计为 $\DailyAlpha$ bp，近似95\%置信区间为
+$[\LowerAlpha,\UpperAlpha]$ bp。\\[4pt]
+区间包含零。按双侧5\%水平，不能拒绝总体截距为零。区间也包含较大的正值和负值。
+\end{block}
+\nbref{7}
+\end{frame}
+
+\section{更换市场代理与课堂练习}
+\begin{frame}{同一组合，换一个市场代理再估计}
+\small
+ALL沿用第13章同池等权组合。VW使用第12章全池市值加权组合。\\
+每段内都用相同的日期和相同的合成组合，截距与区间单位为bp/日。
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{llrrrrr}\toprule
+时期 & 代理 & 天数 & $\hat\beta$ & $\hat\alpha$ & 近似95\%区间 & $R^2$\\\midrule
+\csname @@input\endcsname estimates.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{block}{先比较最后两行}
+留出段换用VW，贝塔与截距都上升。两章的候选池筛选条件也有差别，不能把变化全部归于加权方式。
+\end{block}
+\nbref{8}
+\end{frame}
+\chartpage{四个截距估计，哪些区间跨过零？}{intervals.png}{圆点表示估计值，横线表示各自的近似95\%置信区间。\\四个区间都包含零。若要检验两个截距之差，需要另行计算差值的标准误。}
+
+\begin{frame}{假设的无风险利率会改变结论吗？}
+将常数日利率提高 $\Delta$，$x_t$ 和 $y_t$ 都减去 $\Delta$。\\
+协方差与方差保持不变，截距随均值变化。
+\[
+\hat\alpha_{\text{新}}=(\bar y-\Delta)-\hat\beta(\bar x-\Delta)
+=\hat\alpha+(\hat\beta-1)\Delta
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ccc}\toprule
+年有效利率情景 & 留出段贝塔（ALL） & 截距（bp/日）\\\midrule
+\csname @@input\endcsname rates.tex
+\bottomrule
+\end{tabular}
+\end{center}
+本例贝塔小于1，利率提高时截距下降，甚至改变符号。\\
+若实际利率每日变化，贝塔也可能改变。
+\nbref{8.1}
+\end{frame}
+
+\begin{frame}{回到开头，怎样评价第13章的合成组合？}
+\begin{enumerate}
+\item \textbf{财富变化}\quad 留出段累计收益为\ComboTotal\%，落后于同池基准的\MarketTotal\%。
+\item \textbf{风险暴露}\quad 以同池等权为市场代理，估计贝塔为$\DailyBeta$。这段历史中，较低的市场暴露能解释大部分日均差距。
+\item \textbf{估计误差}\quad 在年化2\%的假设下，日截距为$+\DailyAlpha$ bp，区间跨过零。现有证据不足以断定有稳定的选股能力或损失。
+\end{enumerate}
+\begin{alertblock}{结论适用范围}
+策略持仓与基准有重叠，回测还忽略成本、停牌和实际成交约束。价格填充可能遗漏退市损失。换代理、换时段，估计值都会变。
+\end{alertblock}
+\nbref{9}
+\end{frame}
+
+\begin{frame}{课堂练习：先写判断，再用代码核对}
+\begin{enumerate}
+\item 印1、2、3份改用4、6、8分钟。斜率、截距各是多少？
+\item 年无风险利率2\%，市场预期年收益率8\%，资产贝塔1.2。若一年后预期支付109.2元，今天的价格是多少？
+\item 市场超额为$-2\%$、组合超额为$-1\%$。用留出段拟合线算残差。残差为正是否意味着当天赚钱？
+\item 若市场日均超额为$-5$ bp，组合贝塔0.6，截距为零，求日均主动收益。
+\item 换用VW手算贝塔和截距，解释估计变化的可能来源。
+\item 如何纠正“约77\%的累计利润来自市场，其余都归功于选股”？
+\end{enumerate}
+\vspace{.25cm}
+参考答案在 Notebook 最后一节折叠区域。
+\nbref{10}
+\end{frame}
+
+\begin{frame}{从一个组合到更多资产}
+\begin{block}{要检验证券市场线，还缺什么？}
+今天用一个组合的许多交易日估计了一条特征线。还需要比较不同贝塔的多个资产或组合，考察平均收益与贝塔的横截面关系，并考虑贝塔估计误差。
+\end{block}
+\begin{block}{截距中可能还藏着什么？}
+如果组合偏向大市值或高账面市值比股票，加入规模、价值因子后，截距会怎样变化？需要口径一致的因子收益和无风险利率。第12章的简单规模收益差不能直接当作标准SMB。
+\end{block}
+\vspace{.15cm}
+{\scriptsize 延伸阅读（点击标题）\par
+\href{https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-risk-return-part-2}{\color{shublue}CFA Institute, Portfolio Risk and Return: Part II.}\par
+\href{https://doi.org/10.1257/0895330042162430}{\color{shublue}Fama \& French (2004), The Capital Asset Pricing Model: Theory and Evidence.}}
+\end{frame}
+\end{document}
